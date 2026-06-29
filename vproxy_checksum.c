@@ -420,3 +420,8 @@ int vp_pkt_ether_csum_ex(char* raw, int len, int flags, struct vp_csum_out* out)
         return vp_pkt_ipv6_csum(ippkt, ip_len, flags, out);
     }
 }
+
+extern inline int vp_csum_calc0(int sum, char* data, int len);
+extern inline int vp_csum_plain_calc(char* data, int len);
+extern inline int vp_csum_ipv4_pseudo_calc(char* src, char* dst, char proto, char* data, int datalen);
+extern inline int vp_csum_ipv6_pseudo_calc(char* src, char* dst, char proto, char* data, int datalen);

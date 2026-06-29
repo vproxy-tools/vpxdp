@@ -13,6 +13,11 @@ linux-gnu-lib = $(shell echo /usr/lib/`uname -m`-linux-gnu)
 LD_CMD = -L $(LIBXDP_LD) -L $(linux-gnu-lib)
 LD_PATH = $(LIBXDP_LD):$(linux-gnu-lib):.
 
+VPXDP_SRCS = vproxy_xdp.c vproxy_xdp_util.c vproxy_checksum.c expose_inline.c
+VPXDP_OBJS = $(VPXDP_SRCS:.c=.static.o)
+ELF_HDR_DIR ?= /usr/include
+STATIC_CFLAGS ?= -O2 -g -fPIC
+
 .PHONY: clean
 clean:
 	cd $(XDPTOOLS_PATH) && make clean
@@ -46,6 +51,18 @@ so: xdptools
 		-g -o libvpxdp.so -fPIC -shared \
 		vproxy_xdp.c vproxy_xdp_util.c vproxy_checksum.c expose_inline.c \
 		-lxdp -lelf
+
+.PHONY: staticlib
+staticlib: $(VPXDP_SRCS:.c=.static.o)
+	rm -f libvpxdp.a
+	$(AR) rcs libvpxdp.a $(VPXDP_OBJS)
+
+%.static.o: %.c vproxy_xdp.h vproxy_checksum.h
+	$(CC) $(STATIC_CFLAGS) $(INC_CMD) -I . -I $(ELF_HDR_DIR) -c $< -o $@
+
+.PHONY: clean-staticlib
+clean-staticlib:
+	rm -f $(VPXDP_OBJS) libvpxdp.a
 
 .PHONY: prebuilt
 prebuilt:
