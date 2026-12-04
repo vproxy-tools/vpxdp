@@ -68,13 +68,36 @@ project(":pni-template") {
             gen.generate()
         }
     }
+    task pniGenerateGraal() {
+        dependsOn compileJava
+
+        def workingDir = project.rootProject.rootDir.getAbsolutePath()
+        def opts = new io.vproxy.pni.exec.CompilerOptions()
+                .setClasspath(List.of(workingDir + '/pni-template/build/classes/java/main'))
+                .setJavaOutputBaseDirectory(workingDir + '/core/src/main/generated-graal')
+                .setCOutputDirectory(workingDir + '/core/src/main/c-generated-graal')
+                .setCompilationFlag(CompilationFlag.TYPE_NAME_PREFIX, "PNI")
+                .setCompilationFlag(CompilationFlag.ALWAYS_ALIGNED, true)
+                .setCompilationFlag(CompilationFlag.GRAAL_NATIVE_IMAGE_FEATURE, "io.vproxy.vpxdp.NativeAccessGraalFeature")
+                .setCompilationFlag(CompilationFlag.GRAAL_C_ENTRYPOINT_LITERAL_UPCALL)
+
+        def gen = new io.vproxy.pni.exec.Generator(opts)
+
+        doLast {
+            java.nio.file.Files.createDirectories(new File(workingDir + '/core/src/main/generated-graal').toPath())
+            java.nio.file.Files.createDirectories(new File(workingDir + '/core/src/main/c-generated-graal').toPath())
+            gen.generate()
+        }
+    }
 }
 
 project(":core") {
+    def genPath = System.getenv("VPROXY_BUILD_GRAAL_NATIVE_IMAGE") == "true" ?
+            'src/main/generated-graal' : 'src/main/generated'
     sourceSets {
         main {
             java {
-                srcDirs = ['src/main/java', 'src/main/generated']
+                srcDirs = ['src/main/java', genPath]
             }
         }
     }

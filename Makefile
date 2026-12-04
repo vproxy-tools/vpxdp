@@ -26,7 +26,7 @@ clean:
 	rm -f sample_kern.o
 	rm -f libvpxdp.so
 	cd prebuilt && make clean
-	cd vpxdp-java && ./gradlew clean
+	cd vpxdp-java && ./gradlew --no-daemon clean
 
 .PHONY: xdptools
 xdptools:
@@ -35,7 +35,7 @@ xdptools:
 .PHONY: sample_kern
 sample_kern: xdptools
 	rm -f sample_kern.o
-	clang -g -O2 $(INC_CMD) -target bpf -S -c -emit-llvm -o sample_kern.ll sample_kern.c
+	clang -g -O2 $(INC_CMD) -target bpf -S -emit-llvm -o sample_kern.ll sample_kern.c
 	llc -march=bpf -filetype=obj -o sample_kern.o sample_kern.ll
 
 .PHONY: sample_user
@@ -85,7 +85,7 @@ run: sample_kern sample_user
 
 .PHONY: run-java
 run-java: so sample_kern
-	cd vpxdp-java && ./gradlew runSample --args=$(filter-out $@,$(MAKECMDGOALS))
+	cd vpxdp-java && ./gradlew --no-daemon runSample --args=$(filter-out $@,$(MAKECMDGOALS))
 
 .PHONY: prepare
 prepare2:
@@ -112,7 +112,7 @@ prepare2:
 
 .PHONY: run-java2
 run-java2: so prebuilt
-	cd vpxdp-java && ./gradlew runSample2
+	cd vpxdp-java && ./gradlew --no-daemon runSample2
 
 .PHONY: docker-run
 docker-run:
